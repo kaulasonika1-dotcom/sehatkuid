@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="id" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMzU0MjQ5MDg3MjQwODI2MTUxMyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzE3MjdjZTkzY2Y5YzJlYTNfc2VoYXRrdV9hcHAuaHRtbC03OTQifSwiZXhwIjoxNzk2NDQ4NTkyLCJpYXQiOjE3OTY0NDQ5OTIsImFsZyI6IlJTMjU2In0.NbmlR9bMDDIrtowtdwVrXxeqWa8nfyaV5wnom2KbGjR9hPEDo7uHdARma5KvWoja-cuSkNzQGXbJkgns9_DxpKHUgPtANh5Pl8AcDxGRj_VhLtQlL5HIsJKKEhJ4eB5MT4-I5NggpS13mnW2J3rMXffRrNSJobkfwaMM5geFSFv8tKk6ciiXOrJEmOOFDpGtLGW4H8dVFcuOWGj5bhwhUr5c2ObFfoAo5_9YiXgPMl8r5GyiHp2FF3dDm3kJEjAaisb1sKWWjKT3ali4M2fupDe5w44YxReMp4B5ENOWjasLKy45RK4wfEqc8ft2qEcL-n44ED9tmwHLZfo80KvHIQ","c_1727ce93cf9c2ea3_sehatku_app.html-794")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SehatKu — Portal Layanan Kesehatan &amp; Rawat Jalan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            clinical: {
+              950: '#040b16',
+              900: '#091426',
+              850: '#0e1e38',
+              800: '#14294c',
+              700: '#1c3866',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Gaya dasar, adaptasi multi-perangkat, dan animasi transisi antar tampilan */
+    html,
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #040b16;
+      color: #f8fafc;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Pastikan elemen interaktif memiliki area sentuh nyaman di layar sentuh */
+    button,
+    a,
+    input,
+    select,
+    textarea {
+      touch-action: manipulation;
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .scroll-thin::-webkit-scrollbar-track {
+      background: #091426;
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: #1c3866;
+      border-radius: 9999px;
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb:hover {
+      background: #14b8a6;
+    }
+
+    @keyframes viewReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .view-reveal {
+      animation: viewReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.sticky{position:sticky}.bottom-4{bottom:1rem}.left-3{left:0.75rem}.right-3{right:0.75rem}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-1{margin-left:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mt-1{margin-top:0.25rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-6{height:1.5rem}.min-h-\[470px\]{min-height:470px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-auto{width:auto}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-sm{max-width:24rem}.max-w-lg{max-width:32rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.self-stretch{align-self:stretch}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-slate-800\/90{border-color:rgb(30 41 59 / 0.9)}.border-teal-400\/30{border-color:rgb(45 212 191 / 0.3)}.border-teal-400\/40{border-color:rgb(45 212 191 / 0.4)}.border-teal-500\/30{border-color:rgb(20 184 166 / 0.3)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-teal-500\/35{border-color:rgb(20 184 166 / 0.35)}.border-teal-500\/40{border-color:rgb(20 184 166 / 0.4)}.bg-amber-400\/80{background-color:rgb(251 191 36 / 0.8)}.bg-clinical-850{--tw-bg-opacity:1;background-color:rgb(14 30 56 / var(--tw-bg-opacity, 1))}.bg-clinical-850\/95{background-color:rgb(14 30 56 / 0.95)}.bg-clinical-900\/70{background-color:rgb(9 20 38 / 0.7)}.bg-clinical-900\/90{background-color:rgb(9 20 38 / 0.9)}.bg-clinical-900\/95{background-color:rgb(9 20 38 / 0.95)}.bg-clinical-950{--tw-bg-opacity:1;background-color:rgb(4 11 22 / var(--tw-bg-opacity, 1))}.bg-clinical-950\/75{background-color:rgb(4 11 22 / 0.75)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-400\/80{background-color:rgb(52 211 153 / 0.8)}.bg-rose-500\/80{background-color:rgb(244 63 94 / 0.8)}.bg-teal-400{--tw-bg-opacity:1;background-color:rgb(45 212 191 / var(--tw-bg-opacity, 1))}.bg-teal-500{--tw-bg-opacity:1;background-color:rgb(20 184 166 / var(--tw-bg-opacity, 1))}.bg-teal-500\/10{background-color:rgb(20 184 166 / 0.1)}.bg-teal-500\/20{background-color:rgb(20 184 166 / 0.2)}.bg-clinical-900{--tw-bg-opacity:1;background-color:rgb(9 20 38 / var(--tw-bg-opacity, 1))}.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-clinical-900{--tw-gradient-from:#091426 var(--tw-gradient-from-position);--tw-gradient-to:rgb(9 20 38 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-teal-400{--tw-gradient-from:#2dd4bf var(--tw-gradient-from-position);--tw-gradient-to:rgb(45 212 191 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-teal-950\/90{--tw-gradient-from:rgb(4 47 46 / 0.9) var(--tw-gradient-from-position);--tw-gradient-to:rgb(4 47 46 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-clinical-900{--tw-gradient-to:rgb(9 20 38 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #091426 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-emerald-400{--tw-gradient-to:rgb(52 211 153 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #34d399 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-clinical-950{--tw-gradient-to:#040b16 var(--tw-gradient-to-position)}.to-cyan-500{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.to-cyan-950\/90{--tw-gradient-to:rgb(8 51 68 / 0.9) var(--tw-gradient-to-position)}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-3{padding-bottom:0.75rem}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-teal-300{--tw-text-opacity:1;color:rgb(94 234 212 / var(--tw-text-opacity, 1))}.text-teal-300\/90{color:rgb(94 234 212 / 0.9)}.text-teal-400{--tw-text-opacity:1;color:rgb(45 212 191 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-black\/50{--tw-shadow-color:rgb(0 0 0 / 0.5);--tw-shadow:var(--tw-shadow-colored)}.shadow-black\/60{--tw-shadow-color:rgb(0 0 0 / 0.6);--tw-shadow:var(--tw-shadow-colored)}.shadow-teal-500\/20{--tw-shadow-color:rgb(20 184 166 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-teal-400\/25 *::selection{background-color:rgb(45 212 191 / 0.25)}.selection\:text-teal-200 *::selection{--tw-text-opacity:1;color:rgb(153 246 228 / var(--tw-text-opacity, 1))}.selection\:bg-teal-400\/25::selection{background-color:rgb(45 212 191 / 0.25)}.selection\:text-teal-200::selection{--tw-text-opacity:1;color:rgb(153 246 228 / var(--tw-text-opacity, 1))}.hover\:border-teal-300:hover{--tw-border-opacity:1;border-color:rgb(94 234 212 / var(--tw-border-opacity, 1))}.hover\:border-teal-400\/50:hover{border-color:rgb(45 212 191 / 0.5)}.hover\:bg-clinical-800:hover{--tw-bg-opacity:1;background-color:rgb(20 41 76 / var(--tw-bg-opacity, 1))}.hover\:bg-clinical-850:hover{--tw-bg-opacity:1;background-color:rgb(14 30 56 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-400:hover{--tw-bg-opacity:1;background-color:rgb(45 212 191 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-300:hover{--tw-bg-opacity:1;background-color:rgb(110 231 183 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-500\/20:hover{background-color:rgb(20 184 166 / 0.2)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-teal-400:focus{--tw-border-opacity:1;border-color:rgb(45 212 191 / var(--tw-border-opacity, 1))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:bottom-5{bottom:1.25rem}.sm\:left-auto{left:auto}.sm\:right-5{right:1.25rem}.sm\:mx-0{margin-left:0px;margin-right:0px}.sm\:ml-1\.5{margin-left:0.375rem}.sm\:h-11{height:2.75rem}.sm\:w-11{width:2.75rem}.sm\:w-auto{width:auto}.sm\:flex-none{flex:none}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-col{flex-direction:column}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:gap-1{gap:0.25rem}.sm\:gap-2{gap:0.5rem}.sm\:self-center{align-self:center}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:p-6{padding:1.5rem}.sm\:p-5{padding:1.25rem}.sm\:px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-1{padding-top:0.25rem;padding-bottom:0.25rem}.sm\:py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}.sm\:text-left{text-align:left}.sm\:text-\[11px\]{font-size:11px}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style></head>
+<body class="min-h-screen bg-clinical-950 text-slate-100 antialiased selection:bg-teal-400/25 selection:text-teal-200">
+  <!-- ===================================================================== -->
+  <!-- HEADER UTAMA & NAVIGASI 8 HALAMAN                                     -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 w-full border-b border-slate-800/90 bg-clinical-900/95 backdrop-blur">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <!-- Identitas Rumah Sakit & Logo SVG -->
+      <div class="flex min-w-0 items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 via-emerald-400 to-cyan-500 text-slate-950 shadow-lg shadow-teal-500/20 sm:h-11 sm:w-11">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m-3-3h6"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 class="truncate text-sm font-extrabold tracking-tight text-white sm:text-lg">SehatKu</h1>
+            <span class="rounded-full border border-teal-400/30 bg-teal-500/10 px-2 py-0.5 text-[10px] font-semibold text-teal-300 sm:text-[11px]">
+              RSUD Harapan Sehat
+            </span>
+          </div>
+          <p class="truncate text-[11px] text-slate-400 sm:text-xs">
+            Sistem Pendaftaran Rawat Jalan • <span class="font-medium text-teal-300/90">Desain by Kaula Sonika &amp; Anggun Khairunnisa</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Panduan Alur Uji -->
+      <div class="flex w-full items-center justify-end gap-2 sm:w-auto">
+        <button id="btnStartGuidedFlow" type="button" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-500 px-3.5 py-2.5 text-xs font-extrabold text-slate-950 shadow-md shadow-teal-500/20 transition hover:bg-teal-400 active:scale-[0.99] sm:w-auto sm:py-2">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>Panduan Alur Uji</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bar Tab 8 Halaman -->
+    <nav aria-label="Navigasi Halaman SehatKu" class="w-full border-t border-slate-800/80 bg-clinical-950/75">
+      <div id="topPageTabs" class="mx-auto flex w-full max-w-6xl items-center gap-1.5 overflow-x-auto px-3 py-2 scroll-thin sm:px-6">
+          <button type="button" onclick="navigatePage(1)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-teal-500 text-slate-950 shadow-sm">
+            1. Login
+          </button>
+        
+          <button type="button" onclick="navigatePage(2)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white">
+            2. Beranda
+          </button>
+        
+          <button type="button" onclick="navigatePage(3)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white">
+            3. Layanan
+          </button>
+        
+          <button type="button" onclick="navigatePage(4)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white">
+            4. Dokter &amp; Poli
+          </button>
+        
+          <button type="button" onclick="navigatePage(5)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white">
+            5. Detail Dokter
+          </button>
+        
+          <button type="button" onclick="navigatePage(6)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white">
+            6. Pendaftaran
+          </button>
+        
+          <button type="button" onclick="navigatePage(7)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white">
+            7. Antrean &amp; Notif
+          </button>
+        
+          <button type="button" onclick="navigatePage(8)" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white">
+            8. Profil
+          </button>
+        </div>
+    </nav>
+  </header>
+
+  <!-- Banner Panduan Langkah Uji (Opsional) -->
+  <div id="guidedFlowBanner" class="hidden w-full border-b border-teal-500/30 bg-gradient-to-r from-teal-950/90 via-clinical-900 to-cyan-950/90">
+    <div class="mx-auto flex w-full max-w-6xl flex-col justify-between gap-3 px-3 py-3 sm:flex-row sm:items-center sm:px-6">
+      <div class="flex items-start gap-3">
+        <span id="guidedStepBadge" class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-400 text-xs font-extrabold text-slate-950">1</span>
+        <div class="min-w-0">
+          <p id="guidedStepTitle" class="text-xs font-bold uppercase tracking-wider text-teal-300">Langkah Uji</p>
+          <p id="guidedStepText" class="text-xs font-medium text-white sm:text-sm">Memuat langkah...</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 self-stretch sm:self-center">
+        <button id="btnGuidedPrev" type="button" class="flex-1 rounded-lg border border-slate-700 bg-clinical-850 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-clinical-800 sm:flex-none sm:py-1.5">
+          Sebelumnya
+        </button>
+        <button id="btnGuidedNext" type="button" class="flex-1 rounded-lg bg-teal-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-teal-400 sm:flex-none sm:py-1.5">
+          Berikutnya
+        </button>
+        <button id="btnGuidedClose" type="button" class="rounded-lg px-2.5 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white sm:py-1.5">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kotak Pesan Notifikasi (Pengganti alert()) -->
+  <div id="appMessageBox" class="pointer-events-none fixed bottom-4 left-3 right-3 z-50 mx-auto hidden w-auto max-w-sm rounded-2xl border border-teal-400/40 bg-clinical-850/95 px-4 py-3 text-white shadow-2xl shadow-black/60 backdrop-blur sm:bottom-5 sm:left-auto sm:right-5 sm:mx-0">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"></span>
+      <p id="appMessageText" class="text-xs font-medium leading-relaxed text-slate-100"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AREA KONTEN UTAMA                                                     -->
+  <!-- ===================================================================== -->
+  <main class="mx-auto w-full max-w-5xl px-3 py-4 sm:px-6 sm:py-6">
+    <!-- Ringkasan Informasi Halaman Aktif -->
+    <div class="mb-4 flex flex-col gap-2 rounded-2xl border border-slate-800 bg-clinical-900/90 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <span id="currentPageCounter" class="text-[11px] font-bold uppercase tracking-wider text-teal-400">Halaman 1 dari 8</span>
+        <h2 id="currentPageTitle" class="text-sm font-bold text-white sm:text-lg">1. Login &amp; Registrasi Pasien</h2>
+      </div>
+      <span id="currentPageSubtitle" class="w-fit shrink-0 rounded-full border border-slate-700 bg-clinical-950 px-3 py-1 text-[11px] font-medium text-slate-300">Akses Pasien</span>
+    </div>
+
+    <!-- Frame Aplikasi Interaktif -->
+    <div class="w-full rounded-2xl border border-slate-800 bg-gradient-to-b from-clinical-900 to-clinical-950 p-3 shadow-2xl shadow-black/50 sm:rounded-3xl sm:p-6">
+      <!-- Bar Status Mini di Dalam Frame -->
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3 text-xs text-slate-400">
+        <div class="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-rose-500/80"></span>
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400/80"></span>
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400/80"></span>
+          <span class="ml-1 truncate text-[11px] font-medium text-slate-300 sm:ml-1.5 sm:text-xs">sehatku.rsudharapan.go.id</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="navigatePage(7)" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-clinical-850 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-teal-400/50 hover:text-white sm:px-2.5 sm:py-1">
+            <span>Antrean &amp; Notif</span>
+            <span id="headerQueueBadge" class="rounded-full bg-teal-500 px-1.5 text-[10px] font-extrabold text-slate-950">1</span>
+          </button>
+          <button type="button" onclick="navigatePage(8)" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-clinical-850 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-teal-400/50 hover:text-white sm:px-2.5 sm:py-1">
+            <span id="headerAvatarLetter" class="flex h-4 w-4 items-center justify-center rounded-full bg-teal-500/20 text-[10px] font-bold text-teal-300">S</span>
+            <span id="headerPatientName">Siti</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kontainer Dinamis Halaman -->
+      <div id="pageContainer" class="view-reveal min-h-[470px] text-sm">
+        <div class="mx-auto w-full max-w-lg py-2 sm:py-4">
+          <div class="mb-5 text-center">
+            <h3 class="text-lg font-bold text-white sm:text-xl">Portal Pasien SehatKu</h3>
+            <p class="mt-1 text-xs text-slate-400">Masuk dengan No. Rekam Medis / NIK atau buat akun pasien baru</p>
+          </div>
+
+          <form id="formLoginPatient" class="space-y-4 rounded-2xl border border-slate-800 bg-clinical-900/90 p-4 sm:p-5" novalidate="">
+            <div id="loginAlert" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300"></div>
+
+            <div>
+              <label for="inputRmOrNik" class="mb-1.5 block text-xs font-semibold text-slate-200">No. Rekam Medis / NIK</label>
+              <input id="inputRmOrNik" type="text" value="RM-2026-0419" placeholder="Contoh: RM-2026-0419" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400">
+            </div>
+
+            <div>
+              <label for="inputPin" class="mb-1.5 block text-xs font-semibold text-slate-200">PIN / Kata Sandi</label>
+              <input id="inputPin" type="password" value="123456" placeholder="Masukkan PIN" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400">
+            </div>
+
+            <button type="submit" class="w-full rounded-xl bg-teal-500 px-4 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-teal-500/20 transition hover:bg-teal-400">
+              Masuk ke Beranda
+            </button>
+
+            <button type="button" id="btnToggleNewPatient" class="w-full rounded-xl border border-teal-500/40 bg-teal-500/10 px-4 py-3 text-xs font-bold text-teal-300 transition hover:bg-teal-500/20">
+              Buat Akun Pasien Baru
+            </button>
+          </form>
+
+          <form id="formNewPatient" class="hidden mt-4 space-y-3.5 rounded-2xl border border-teal-500/35 bg-clinical-900 p-4 sm:p-5" novalidate="">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-white">Registrasi Akun Pasien Baru</h4>
+              <button type="button" id="btnCancelNewPatient" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white">Tutup</button>
+            </div>
+            <div id="registerAlert" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></div>
+
+            <div>
+              <label for="newPatientName" class="mb-1 block text-xs font-semibold text-slate-200">Nama Lengkap</label>
+              <input id="newPatientName" type="text" placeholder="Contoh: Rina Maharani" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400">
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="newPatientNik" class="mb-1 block text-xs font-semibold text-slate-200">NIK</label>
+                <input id="newPatientNik" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit NIK" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400">
+              </div>
+              <div>
+                <label for="newPatientPhone" class="mb-1 block text-xs font-semibold text-slate-200">No. HP / WhatsApp</label>
+                <input id="newPatientPhone" type="tel" placeholder="0812..." class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="newPatientBlood" class="mb-1 block text-xs font-semibold text-slate-200">Golongan Darah</label>
+                <select id="newPatientBlood" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">AB</option>
+                  <option value="O" selected="">O</option>
+                </select>
+              </div>
+              <div>
+                <label for="newPatientPenjamin" class="mb-1 block text-xs font-semibold text-slate-200">Penjamin</label>
+                <select id="newPatientPenjamin" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400">
+                  <option value="Umum" selected="">Umum</option>
+                  <option value="BPJS Kesehatan">BPJS Kesehatan</option>
+                  <option value="Asuransi Swasta">Asuransi Swasta</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full rounded-xl bg-emerald-400 px-4 py-3 text-xs font-extrabold text-slate-950 transition hover:bg-emerald-300 sm:text-sm">
+              Simpan Akun &amp; Masuk Beranda
+            </button>
+          </form>
+
+          
+        <div class="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-teal-500/30 bg-clinical-900/95 p-3.5 sm:flex-row sm:items-center">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Alur Wireframe Selanjutnya</span>
+            <p class="truncate text-xs text-slate-300">Lanjut langsung ke Beranda Layanan RS</p>
+          </div>
+          <button type="button" onclick="navigatePage(2)" class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md shadow-teal-500/20 transition hover:bg-teal-400 active:scale-[0.99] sm:w-auto">
+            <span>Next → Ke Hal. 2 (Beranda)</span>
+          </button>
+        </div>
+      
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah (Tampil pada Halaman 2 s.d. 8) -->
+      <div id="bottomNavigation" class="mt-6 grid hidden grid-cols-2 gap-2 rounded-2xl border border-slate-800 bg-clinical-900/95 p-2 sm:grid-cols-4">
+        <button type="button" data-page="2" class="bottom-tab flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold text-slate-400 transition hover:bg-clinical-850 hover:text-white sm:flex-col sm:gap-1 sm:py-2">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+          </svg>
+          <span>Beranda</span>
+        </button>
+
+        <button type="button" data-page="3" class="bottom-tab flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold text-slate-400 transition hover:bg-clinical-850 hover:text-white sm:flex-col sm:gap-1 sm:py-2">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+          </svg>
+          <span>Layanan</span>
+        </button>
+
+        <button type="button" data-page="4" class="bottom-tab flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold text-slate-400 transition hover:bg-clinical-850 hover:text-white sm:flex-col sm:gap-1 sm:py-2">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          <span>Dokter</span>
+        </button>
+
+        <button type="button" data-page="8" class="bottom-tab flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold text-slate-400 transition hover:bg-clinical-850 hover:text-white sm:flex-col sm:gap-1 sm:py-2">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+          <span>Profil</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Kredit aplikasi -->
+    <div class="mt-5 flex w-full items-center justify-center rounded-2xl border border-slate-800/80 bg-clinical-900/70 px-4 py-3">
+      <p class="text-center text-xs text-slate-400">
+        Aplikasi Prototipe SehatKu • <strong class="font-semibold text-teal-300">Desain by Kaula Sonika &amp; Anggun Khairunnisa</strong>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    // =======================================================================
+    // DATA MASTER & STATE APLIKASI SEHATKU
+    // =======================================================================
+    const PAGES = [
+      { id: 1, tab: '1. Login', title: '1. Login & Registrasi Pasien', subtitle: 'Akses Pasien' },
+      { id: 2, tab: '2. Beranda', title: '2. Beranda Layanan RS', subtitle: 'Dashboard Utama' },
+      { id: 3, tab: '3. Layanan', title: '3. Menu Utama Layanan', subtitle: 'Poliklinik & Fitur' },
+      { id: 4, tab: '4. Dokter & Poli', title: '4. Jadwal Dokter & Poliklinik', subtitle: 'Direktori Praktik' },
+      { id: 5, tab: '5. Detail Dokter', title: '5. Detail Dokter & Lokasi Ruang', subtitle: 'Informasi Praktik' },
+      { id: 6, tab: '6. Pendaftaran', title: '6. Formulir Pendaftaran Pasien', subtitle: 'Booking Kunjungan' },
+      { id: 7, tab: '7. Antrean & Notif', title: '7. Antrean & Notifikasi Pasien', subtitle: 'Tiket & Status' },
+      { id: 8, tab: '8. Profil', title: '8. Profil & Pengaturan Akun', subtitle: 'Rekam Medis & Preferensi' },
+    ];
+
+    const POLIKLINIK = [
+      'Umum',
+      'Penyakit Dalam',
+      'Anak',
+      'Gigi',
+      'Kejiwaan',
+      'Saraf',
+      'Kandungan & Kebidanan',
+      'Mata',
+    ];
+
+    const DOCTORS_DATA = [
+      {
+        id: 'doc-tari-umum',
+        name: 'dr. Tari Kusumawardani',
+        poli: 'Umum',
+        hari: 'Senin–Sabtu',
+        jam: '08.00 – 15.00 WIB',
+        ruang: 'Gedung A Lt. 1 • Ruang 101',
+        kuota: 'Tersisa 10 Kuota',
+        biaya: 'Rp 65.000 / Umum',
+        spesialisasi: 'Dokter Umum Layanan Primer',
+      },
+      {
+        id: 'doc-budi-pd',
+        name: 'dr. Budi Santoso, Sp.PD',
+        poli: 'Penyakit Dalam',
+        hari: 'Senin, Rabu, Jumat',
+        jam: '08.00 – 12.00 WIB',
+        ruang: 'Gedung A Lt. 2 • Ruang 204',
+        kuota: 'Tersisa 6 Kuota',
+        biaya: 'Rp 120.000 / Umum',
+        spesialisasi: 'Spesialis Penyakit Dalam',
+      },
+      {
+        id: 'doc-rina-anak',
+        name: 'dr. Rina Wijaya, Sp.A',
+        poli: 'Anak',
+        hari: 'Senin–Kamis',
+        jam: '09.00 – 13.30 WIB',
+        ruang: 'Gedung B Lt. 1 • Ruang 102',
+        kuota: 'Tersisa 5 Kuota',
+        biaya: 'Rp 110.000 / Umum',
+        spesialisasi: 'Spesialis Kesehatan Anak',
+      },
+      {
+        id: 'doc-andi-gigi',
+        name: 'drg. Andi Pratama, Sp.KG',
+        poli: 'Gigi',
+        hari: 'Selasa, Kamis, Sabtu',
+        jam: '13.00 – 17.00 WIB',
+        ruang: 'Gedung A Lt. 1 • Ruang 108',
+        kuota: 'Tersisa 4 Kuota',
+        biaya: 'Rp 95.000 / Umum',
+        spesialisasi: 'Spesialis Konservasi Gigi',
+      },
+      {
+        id: 'doc-dimas-jiwa',
+        name: 'dr. Kaula Sonika, S.Kom., Sp.KJ',
+        poli: 'Kejiwaan',
+        hari: 'Senin, Rabu, Jumat',
+        jam: '10.00 – 14.00 WIB',
+        ruang: 'Gedung D Lt. 1 • Ruang 104',
+        kuota: 'Tersisa 6 Kuota',
+        biaya: 'Rp 140.000 / Umum',
+        spesialisasi: 'Spesialis Kedokteran Jiwa',
+      },
+      {
+        id: 'doc-hendra-saraf',
+        name: 'dr. Hendra Saputra, Sp.N',
+        poli: 'Saraf',
+        hari: 'Selasa, Kamis',
+        jam: '13.00 – 16.30 WIB',
+        ruang: 'Gedung B Lt. 2 • Ruang 201',
+        kuota: 'Tersisa 5 Kuota',
+        biaya: 'Rp 135.000 / Umum',
+        spesialisasi: 'Spesialis Neurologi',
+      },
+      {
+        id: 'doc-melati-obgyn',
+        name: 'dr. Melati Anggraini, Sp.OG',
+        poli: 'Kandungan & Kebidanan',
+        hari: 'Senin, Rabu, Jumat',
+        jam: '09.00 – 13.00 WIB',
+        ruang: 'Gedung B Lt. 2 • Ruang 206',
+        kuota: 'Tersisa 6 Kuota',
+        biaya: 'Rp 155.000 / Umum',
+        spesialisasi: 'Spesialis Obstetri & Ginekologi',
+      },
+      {
+        id: 'doc-fajar-mata',
+        name: 'dr. Fajar Ramadhan, Sp.M',
+        poli: 'Mata',
+        hari: 'Selasa, Kamis, Jumat',
+        jam: '08.30 – 12.30 WIB',
+        ruang: 'Gedung C Lt. 1 • Ruang 105',
+        kuota: 'Tersisa 7 Kuota',
+        biaya: 'Rp 125.000 / Umum',
+        spesialisasi: 'Spesialis Kesehatan Mata',
+      },
+    ];
+
+    const GUIDED_STEPS = [
+      {
+        step: 1,
+        title: 'Langkah 1 • Login / Registrasi Pasien',
+        text: 'Masuk menggunakan No. Rekam Medis/NIK atau klik tombol Next untuk lanjut ke Beranda.',
+        page: 1,
+      },
+      {
+        step: 2,
+        title: 'Langkah 2 • Pilih Poliklinik & Jadwal Dokter',
+        text: 'Telusuri dokter berdasarkan poliklinik dan buka detail jadwal serta lokasi ruang praktik.',
+        page: 4,
+      },
+      {
+        step: 3,
+        title: 'Langkah 3 • Pendaftaran & Nomor Antrean',
+        text: 'Isi formulir pendaftaran kunjungan untuk menerbitkan nomor antrean pada halaman Antrean & Notif.',
+        page: 6,
+      },
+    ];
+
+    const appState = {
+      page: 1,
+      selectedDoctorId: DOCTORS_DATA[0].id,
+      poliFilter: 'Semua',
+      searchQuery: '',
+      openRegisterForm: false,
+      guidedActive: false,
+      guidedIndex: 0,
+      patient: {
+        name: 'Siti Rahmawati',
+        rm: 'RM-2026-0419',
+        nik: '3273015508990004',
+        phone: '0812-3456-7890',
+        blood: 'O',
+        penjamin: 'Umum',
+        reminder: true,
+      },
+      queues: [
+        {
+          ticket: 'RJ-014',
+          doctor: 'dr. Tari Kusumawardani',
+          poli: 'Umum',
+          date: 'Kamis, 03 Des 2026',
+          penjamin: 'Umum',
+          complaint: 'Pemeriksaan kesehatan umum & konsultasi rutin',
+          status: 'Terdaftar • Menunggu Jadwal',
+        },
+      ],
+      notifications: [
+        {
+          id: 'notif-1',
+          title: 'Nomor Antrean RJ-014 Aktif',
+          desc: 'Poli Umum bersama dr. Tari Kusumawardani di Gedung A Lt. 1 • Ruang 101.',
+          time: 'Baru saja',
+        },
+      ],
+    };
+
+    // =======================================================================
+    // FUNGSI BANTUAN & NAVIGASI
+    // =======================================================================
+    let msgTimer = null;
+    function showMessage(text) {
+      try {
+        const box = document.getElementById('appMessageBox');
+        const label = document.getElementById('appMessageText');
+        if (!box || !label) return;
+        label.textContent = text;
+        box.classList.remove('hidden');
+        clearTimeout(msgTimer);
+        msgTimer = setTimeout(() => {
+          box.classList.add('hidden');
+        }, 3200);
+      } catch (err) {
+        console.error('Gagal menampilkan pesan:', err);
+      }
+    }
+
+    function navigatePage(pageNumber) {
+      if (pageNumber < 1 || pageNumber > 8) return;
+      appState.page = pageNumber;
+      renderTopTabs();
+      renderPageMeta();
+      renderActiveView();
+      syncBottomNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function inspectDoctor(docId) {
+      appState.selectedDoctorId = docId;
+      navigatePage(5);
+    }
+
+    function registerWithDoctor(docId) {
+      appState.selectedDoctorId = docId;
+      navigatePage(6);
+    }
+
+    function filterByPoli(poliName) {
+      appState.poliFilter = poliName;
+      navigatePage(4);
+    }
+
+    /**
+     * Komponen tombol "Next" sesuai dengan alur wireframe untuk tiap halaman (1 s.d. 8)
+     */
+    function buildWireframeNextBar(targetPage, targetLabel, noteText) {
+      return `
+        <div class="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-teal-500/30 bg-clinical-900/95 p-3.5 sm:flex-row sm:items-center">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Alur Wireframe Selanjutnya</span>
+            <p class="truncate text-xs text-slate-300">${noteText}</p>
+          </div>
+          <button
+            type="button"
+            onclick="navigatePage(${targetPage})"
+            class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md shadow-teal-500/20 transition hover:bg-teal-400 active:scale-[0.99] sm:w-auto"
+          >
+            <span>Next → ${targetLabel}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderTopTabs() {
+      const container = document.getElementById('topPageTabs');
+      container.innerHTML = PAGES.map((item) => {
+        const active = item.id === appState.page;
+        return `
+          <button
+            type="button"
+            onclick="navigatePage(${item.id})"
+            class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+              active
+                ? 'bg-teal-500 text-slate-950 shadow-sm'
+                : 'bg-clinical-900 text-slate-300 hover:bg-clinical-850 hover:text-white'
+            }"
+          >
+            ${item.tab}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPageMeta() {
+      const meta = PAGES.find((p) => p.id === appState.page) || PAGES[0];
+      document.getElementById('currentPageCounter').textContent = `Halaman ${meta.id} dari 8`;
+      document.getElementById('currentPageTitle').textContent = meta.title;
+      document.getElementById('currentPageSubtitle').textContent = meta.subtitle;
+
+      document.getElementById('bottomNavigation').classList.toggle('hidden', appState.page === 1);
+      document.getElementById('headerQueueBadge').textContent = String(appState.queues.length);
+      document.getElementById('headerPatientName').textContent = appState.patient.name.split(' ')[0];
+      document.getElementById('headerAvatarLetter').textContent = appState.patient.name.charAt(0).toUpperCase();
+    }
+
+    function syncBottomNav() {
+      document.querySelectorAll('.bottom-tab').forEach((btn) => {
+        const target = Number(btn.getAttribute('data-page'));
+        const isSelected = target === appState.page;
+        btn.classList.toggle('bg-teal-500/15', isSelected);
+        btn.classList.toggle('text-teal-300', isSelected);
+        btn.classList.toggle('text-slate-400', !isSelected);
+      });
+    }
+
+    // =======================================================================
+    // RENDER 8 HALAMAN APLIKASI (DILENGKAPI TOMBOL NEXT SESUAI WIREFRAME)
+    // =======================================================================
+    function renderActiveView() {
+      const container = document.getElementById('pageContainer');
+      container.classList.remove('view-reveal');
+      void container.offsetWidth;
+      container.className = 'view-reveal min-h-[470px] text-sm';
+
+      switch (appState.page) {
+        case 1:
+          container.innerHTML = buildPage1Login();
+          bindPage1Events();
+          break;
+        case 2:
+          container.innerHTML = buildPage2Dashboard();
+          break;
+        case 3:
+          container.innerHTML = buildPage3Services();
+          break;
+        case 4:
+          container.innerHTML = buildPage4Doctors();
+          bindPage4Events();
+          break;
+        case 5:
+          container.innerHTML = buildPage5DoctorDetail();
+          break;
+        case 6:
+          container.innerHTML = buildPage6Registration();
+          bindPage6Events();
+          break;
+        case 7:
+          container.innerHTML = buildPage7QueueNotifications();
+          break;
+        case 8:
+          container.innerHTML = buildPage8Profile();
+          bindPage8Events();
+          break;
+        default:
+          container.innerHTML = buildPage2Dashboard();
+      }
+    }
+
+    // HALAMAN 1: LOGIN & BUAT AKUN PASIEN -> NEXT KE HALAMAN 2 (BERANDA)
+    function buildPage1Login() {
+      return `
+        <div class="mx-auto w-full max-w-lg py-2 sm:py-4">
+          <div class="mb-5 text-center">
+            <h3 class="text-lg font-bold text-white sm:text-xl">Portal Pasien SehatKu</h3>
+            <p class="mt-1 text-xs text-slate-400">Masuk dengan No. Rekam Medis / NIK atau buat akun pasien baru</p>
+          </div>
+
+          <form id="formLoginPatient" class="space-y-4 rounded-2xl border border-slate-800 bg-clinical-900/90 p-4 sm:p-5" novalidate>
+            <div id="loginAlert" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300"></div>
+
+            <div>
+              <label for="inputRmOrNik" class="mb-1.5 block text-xs font-semibold text-slate-200">No. Rekam Medis / NIK</label>
+              <input
+                id="inputRmOrNik"
+                type="text"
+                value="${appState.patient.rm}"
+                placeholder="Contoh: RM-2026-0419"
+                class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400"
+              />
+            </div>
+
+            <div>
+              <label for="inputPin" class="mb-1.5 block text-xs font-semibold text-slate-200">PIN / Kata Sandi</label>
+              <input
+                id="inputPin"
+                type="password"
+                value="123456"
+                placeholder="Masukkan PIN"
+                class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full rounded-xl bg-teal-500 px-4 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-teal-500/20 transition hover:bg-teal-400"
+            >
+              Masuk ke Beranda
+            </button>
+
+            <button
+              type="button"
+              id="btnToggleNewPatient"
+              class="w-full rounded-xl border border-teal-500/40 bg-teal-500/10 px-4 py-3 text-xs font-bold text-teal-300 transition hover:bg-teal-500/20"
+            >
+              Buat Akun Pasien Baru
+            </button>
+          </form>
+
+          <form id="formNewPatient" class="${appState.openRegisterForm ? '' : 'hidden'} mt-4 space-y-3.5 rounded-2xl border border-teal-500/35 bg-clinical-900 p-4 sm:p-5" novalidate>
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-bold text-white">Registrasi Akun Pasien Baru</h4>
+              <button type="button" id="btnCancelNewPatient" class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white">Tutup</button>
+            </div>
+            <div id="registerAlert" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></div>
+
+            <div>
+              <label for="newPatientName" class="mb-1 block text-xs font-semibold text-slate-200">Nama Lengkap</label>
+              <input id="newPatientName" type="text" placeholder="Contoh: Rina Maharani" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="newPatientNik" class="mb-1 block text-xs font-semibold text-slate-200">NIK</label>
+                <input id="newPatientNik" type="text" inputmode="numeric" maxlength="16" placeholder="16 digit NIK" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400" />
+              </div>
+              <div>
+                <label for="newPatientPhone" class="mb-1 block text-xs font-semibold text-slate-200">No. HP / WhatsApp</label>
+                <input id="newPatientPhone" type="tel" placeholder="0812..." class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="newPatientBlood" class="mb-1 block text-xs font-semibold text-slate-200">Golongan Darah</label>
+                <select id="newPatientBlood" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="AB">AB</option>
+                  <option value="O" selected>O</option>
+                </select>
+              </div>
+              <div>
+                <label for="newPatientPenjamin" class="mb-1 block text-xs font-semibold text-slate-200">Penjamin</label>
+                <select id="newPatientPenjamin" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-teal-400">
+                  <option value="Umum" selected>Umum</option>
+                  <option value="BPJS Kesehatan">BPJS Kesehatan</option>
+                  <option value="Asuransi Swasta">Asuransi Swasta</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full rounded-xl bg-emerald-400 px-4 py-3 text-xs font-extrabold text-slate-950 transition hover:bg-emerald-300 sm:text-sm">
+              Simpan Akun &amp; Masuk Beranda
+            </button>
+          </form>
+
+          ${buildWireframeNextBar(2, 'Ke Hal. 2 (Beranda)', 'Lanjut langsung ke Beranda Layanan RS')}
+        </div>
+      `;
+    }
+
+    function bindPage1Events() {
+      document.getElementById('formLoginPatient')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idInput = document.getElementById('inputRmOrNik').value.trim();
+        const pinInput = document.getElementById('inputPin').value.trim();
+        const alertBox = document.getElementById('loginAlert');
+
+        if (!idInput || !pinInput) {
+          alertBox.textContent = 'No. Rekam Medis / NIK dan PIN wajib diisi.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+        alertBox.classList.add('hidden');
+        showMessage(`Selamat datang, ${appState.patient.name}!`);
+        navigatePage(2);
+      });
+
+      document.getElementById('btnToggleNewPatient')?.addEventListener('click', () => {
+        appState.openRegisterForm = true;
+        document.getElementById('formNewPatient').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCancelNewPatient')?.addEventListener('click', () => {
+        appState.openRegisterForm = false;
+        document.getElementById('formNewPatient').classList.add('hidden');
+      });
+
+      document.getElementById('formNewPatient')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newPatientName').value.trim();
+        const nik = document.getElementById('newPatientNik').value.trim();
+        const phone = document.getElementById('newPatientPhone').value.trim();
+        const blood = document.getElementById('newPatientBlood').value;
+        const penjamin = document.getElementById('newPatientPenjamin').value;
+        const regAlert = document.getElementById('registerAlert');
+
+        if (!name || !nik || !phone) {
+          regAlert.textContent = 'Nama lengkap, NIK, dan nomor HP wajib diisi.';
+          regAlert.classList.remove('hidden');
+          return;
+        }
+        regAlert.classList.add('hidden');
+
+        const generatedRm = `RM-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        appState.patient = {
+          ...appState.patient,
+          name,
+          nik,
+          phone,
+          blood,
+          penjamin,
+          rm: generatedRm,
+        };
+        appState.openRegisterForm = false;
+        showMessage(`Akun pasien ${name} dibuat (${generatedRm}).`);
+        navigatePage(2);
+      });
+    }
+
+    // HALAMAN 2: BERANDA -> NEXT KE HALAMAN 3 (MENU LAYANAN)
+    function buildPage2Dashboard() {
+      const activeQueue = appState.queues[0];
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-500/25 bg-gradient-to-r from-clinical-850 via-clinical-900 to-teal-950/60 p-5">
+            <div>
+              <span class="rounded-md bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-bold text-teal-300">${appState.patient.rm}</span>
+              <h3 class="mt-2 text-lg font-bold text-white sm:text-xl">Halo, ${appState.patient.name}</h3>
+              <p class="text-xs text-slate-300">Penjamin: ${appState.patient.penjamin} • Gol. Darah ${appState.patient.blood}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="navigatePage(6)" class="rounded-xl bg-teal-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-teal-400">
+                Daftar Konsultasi
+              </button>
+              <button type="button" onclick="navigatePage(4)" class="rounded-xl border border-slate-700 bg-clinical-900 px-3.5 py-2 text-xs font-semibold text-white hover:border-teal-400/50">
+                Jadwal Dokter
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-clinical-900/90 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-400">Nomor Antrean Aktif</span>
+              <button type="button" onclick="navigatePage(7)" class="text-xs font-bold text-teal-300 hover:underline">Lihat Semua →</button>
+            </div>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-2xl font-extrabold text-teal-300">${activeQueue ? activeQueue.ticket : 'RJ-014'}</p>
+                <p class="text-sm font-bold text-white">${activeQueue ? activeQueue.doctor : 'dr. Tari Kusumawardani'}</p>
+                <p class="text-xs text-slate-400">Poli ${activeQueue ? activeQueue.poli : 'Umum'} • ${activeQueue ? activeQueue.date : 'Kamis, 03 Des 2026'}</p>
+              </div>
+              <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                ${activeQueue ? activeQueue.status : 'Terdaftar'}
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-2.5 flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Poliklinik Tersedia</h4>
+              <button type="button" onclick="navigatePage(4)" class="text-xs font-bold text-teal-400 hover:underline">Semua Dokter</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              ${POLIKLINIK.map(
+                (poli) => `
+                <button
+                  type="button"
+                  onclick="filterByPoli('${poli}')"
+                  class="rounded-2xl border border-slate-800 bg-clinical-900 p-3 text-center transition hover:border-teal-400/60 hover:bg-clinical-850"
+                >
+                  <span class="mx-auto flex h-8 w-8 items-center justify-center rounded-xl bg-teal-500/15 text-xs font-extrabold text-teal-300">${poli.charAt(0)}</span>
+                  <p class="mt-2 text-[11px] font-bold leading-tight text-white">${poli}</p>
+                </button>
+              `
+              ).join('')}
+            </div>
+          </div>
+
+          ${buildWireframeNextBar(3, 'Ke Hal. 3 (Menu Layanan)', 'Lihat direktori menu utama layanan rawat jalan')}
+        </div>
+      `;
+    }
+
+    // HALAMAN 3: MENU UTAMA LAYANAN -> NEXT KE HALAMAN 4 (JADWAL DOKTER)
+    function buildPage3Services() {
+      const cards = [
+        {
+          title: 'Daftar Poliklinik & Dokter',
+          desc: 'Lihat jadwal praktik, sisa kuota, dan daftar dokter spesialis.',
+          onClick: 'navigatePage(4)',
+        },
+        {
+          title: 'Poli Umum & Spesialis',
+          desc: 'Layanan umum, penyakit dalam, anak, gigi, kejiwaan, saraf, kandungan & mata.',
+          onClick: 'filterByPoli("Umum")',
+        },
+        {
+          title: 'Pendaftaran Kunjungan Pasien',
+          desc: 'Ajukan jadwal pemeriksaan dan terbitkan nomor antrean otomatis.',
+          onClick: 'navigatePage(6)',
+        },
+        {
+          title: 'Antrean & Pemberitahuan',
+          desc: 'Pantau nomor antrean aktif dan informasi ruang klinik.',
+          onClick: 'navigatePage(7)',
+        },
+      ];
+
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            ${cards
+              .map(
+                (c) => `
+              <button type="button" onclick="${c.onClick}" class="rounded-2xl border border-slate-800 bg-clinical-900/90 p-4 text-left transition hover:border-teal-400/60 hover:bg-clinical-850">
+                <h4 class="text-sm font-bold text-white">${c.title}</h4>
+                <p class="mt-1 text-xs leading-relaxed text-slate-400">${c.desc}</p>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          ${buildWireframeNextBar(4, 'Ke Hal. 4 (Jadwal Dokter)', 'Cari dokter dan lihat jadwal praktik tiap poliklinik')}
+        </div>
+      `;
+    }
+
+    // HALAMAN 4: DAFTAR DOKTER & JADWAL POLI -> NEXT KE HALAMAN 5 (DETAIL DOKTER)
+    function buildPage4Doctors() {
+      const filterOptions = ['Semua', ...POLIKLINIK];
+      const matches = DOCTORS_DATA.filter((doc) => {
+        const matchPoli = appState.poliFilter === 'Semua' || doc.poli === appState.poliFilter;
+        const term = appState.searchQuery.trim().toLowerCase();
+        const matchTerm =
+          !term ||
+          doc.name.toLowerCase().includes(term) ||
+          doc.poli.toLowerCase().includes(term) ||
+          doc.ruang.toLowerCase().includes(term);
+        return matchPoli && matchTerm;
+      });
+
+      return `
+        <div class="space-y-3.5">
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <input
+              id="inputSearchDoctor"
+              type="text"
+              value="${appState.searchQuery}"
+              placeholder="Cari nama dokter, poliklinik, atau nomor ruang..."
+              class="w-full flex-1 rounded-xl border border-slate-700 bg-clinical-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400"
+            />
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-thin">
+            ${filterOptions
+              .map(
+                (opt) => `
+              <button
+                type="button"
+                data-poli-filter="${opt}"
+                class="poli-filter-btn shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold ${
+                  appState.poliFilter === opt
+                    ? 'bg-teal-500 text-slate-950'
+                    : 'border border-slate-800 bg-clinical-900 text-slate-300 hover:border-slate-700'
+                }"
+              >
+                ${opt}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="space-y-3">
+            ${
+              matches.length
+                ? matches
+                    .map(
+                      (doc) => `
+              <div onclick="inspectDoctor('${doc.id}')" class="cursor-pointer rounded-2xl border border-slate-800 bg-clinical-900/90 p-4 transition hover:border-teal-400/60 hover:bg-clinical-850">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded-md bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-bold text-teal-300">Poli ${doc.poli}</span>
+                  <span class="text-[11px] font-semibold text-emerald-300">${doc.kuota}</span>
+                </div>
+                <h4 class="mt-1.5 text-sm font-bold text-white">${doc.name}</h4>
+                <p class="mt-0.5 text-xs text-slate-300">Jadwal: ${doc.hari} • ${doc.jam}</p>
+                <p class="mt-0.5 text-xs font-medium text-teal-200">${doc.ruang}</p>
+              </div>
+            `
+                    )
+                    .join('')
+                : `<div class="rounded-2xl border border-slate-800 bg-clinical-900/80 p-6 text-center text-xs text-slate-400">Tidak ada jadwal dokter yang cocok dengan pencarian atau poliklinik.</div>`
+            }
+          </div>
+
+          ${buildWireframeNextBar(5, 'Ke Hal. 5 (Detail Dokter)', 'Lihat rincian jadwal praktik dan lokasi ruang klinik')}
+        </div>
+      `;
+    }
+
+    function bindPage4Events() {
+      document.getElementById('inputSearchDoctor')?.addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        renderActiveView();
+      });
+
+      document.querySelectorAll('.poli-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.poliFilter = btn.getAttribute('data-poli-filter');
+          renderActiveView();
+        });
+      });
+    }
+
+    // HALAMAN 5: DETAIL DOKTER -> NEXT KE HALAMAN 6 (FORMULIR PENDAFTARAN)
+    function buildPage5DoctorDetail() {
+      const doc = DOCTORS_DATA.find((d) => d.id === appState.selectedDoctorId) || DOCTORS_DATA[0];
+      return `
+        <div class="space-y-4">
+          <button type="button" onclick="navigatePage(4)" class="text-xs font-semibold text-teal-300 hover:underline">
+            ← Kembali ke Daftar Dokter
+          </button>
+
+          <div class="rounded-2xl border border-slate-800 bg-clinical-900/90 p-5">
+            <div class="border-b border-slate-800 pb-4">
+              <span class="rounded-md bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-bold text-teal-300">Poli ${doc.poli}</span>
+              <h3 class="mt-2 text-lg font-bold text-white">${doc.name}</h3>
+              <p class="mt-0.5 text-xs text-slate-300">${doc.spesialisasi}</p>
+              <p class="mt-1 text-xs font-semibold text-teal-200">${doc.biaya} • ${doc.kuota}</p>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="rounded-xl border border-slate-800 bg-clinical-950 p-3.5">
+                <p class="text-[11px] font-semibold uppercase text-slate-400">Jadwal Praktik</p>
+                <p class="mt-1 text-sm font-bold text-white">${doc.hari}</p>
+                <p class="text-xs text-teal-300">${doc.jam}</p>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-clinical-950 p-3.5">
+                <p class="text-[11px] font-semibold uppercase text-slate-400">Lokasi Ruang Klinik</p>
+                <p class="mt-1 text-sm font-bold text-emerald-300">${doc.ruang}</p>
+              </div>
+            </div>
+
+            <div class="mt-5">
+              <button type="button" onclick="registerWithDoctor('${doc.id}')" class="rounded-xl bg-teal-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-teal-400">
+                Daftar Konsultasi dengan Dokter Ini
+              </button>
+            </div>
+          </div>
+
+          ${buildWireframeNextBar(6, 'Ke Hal. 6 (Formulir Pendaftaran)', 'Lanjut mengisi formulir pendaftaran rawat jalan')}
+        </div>
+      `;
+    }
+
+    // HALAMAN 6: FORMULIR PENDAFTARAN -> NEXT KE HALAMAN 7 (ANTREAN & NOTIF)
+    function buildPage6Registration() {
+      return `
+        <div class="w-full space-y-4">
+          <form id="formRegistration" class="space-y-4 rounded-2xl border border-slate-800 bg-clinical-900/90 p-4 sm:p-5" novalidate>
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <h3 class="text-base font-bold text-white">Formulir Pendaftaran Rawat Jalan</h3>
+              <span class="text-xs text-slate-400">Pasien: <strong class="text-teal-300">${appState.patient.name}</strong></span>
+            </div>
+            <div id="regFormAlert" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300"></div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="selectDoctorBooking" class="mb-1.5 block text-xs font-semibold text-slate-200">Dokter &amp; Poliklinik</label>
+                <select id="selectDoctorBooking" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white outline-none focus:border-teal-400">
+                  ${DOCTORS_DATA.map(
+                    (d) => `<option value="${d.id}" ${d.id === appState.selectedDoctorId ? 'selected' : ''}>${d.name} (${d.poli})</option>`
+                  ).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label for="inputVisitDate" class="mb-1.5 block text-xs font-semibold text-slate-200">Tanggal Kunjungan</label>
+                <input id="inputVisitDate" type="text" value="Kamis, 03 Des 2026" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white outline-none focus:border-teal-400" />
+              </div>
+            </div>
+
+            <div>
+              <label for="selectPenjaminBooking" class="mb-1.5 block text-xs font-semibold text-slate-200">Penjamin Layanan</label>
+              <select id="selectPenjaminBooking" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white outline-none focus:border-teal-400">
+                <option value="Umum" ${appState.patient.penjamin === 'Umum' ? 'selected' : ''}>Umum</option>
+                <option value="BPJS Kesehatan" ${appState.patient.penjamin === 'BPJS Kesehatan' ? 'selected' : ''}>BPJS Kesehatan</option>
+                <option value="Asuransi Swasta" ${appState.patient.penjamin === 'Asuransi Swasta' ? 'selected' : ''}>Asuransi Swasta</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="inputComplaint" class="mb-1.5 block text-xs font-semibold text-slate-200">Keluhan / Tujuan Kunjungan</label>
+              <textarea id="inputComplaint" rows="3" placeholder="Tuliskan keluhan utama atau tujuan pemeriksaan..." class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none focus:border-teal-400"></textarea>
+            </div>
+
+            <div class="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+              <button type="button" onclick="navigatePage(2)" class="w-full rounded-xl border border-slate-700 bg-clinical-950 px-4 py-3 text-xs font-semibold text-slate-300 hover:bg-clinical-850 sm:w-auto sm:py-2.5">
+                Batal
+              </button>
+              <button type="submit" class="w-full rounded-xl bg-teal-500 px-5 py-3 text-xs font-extrabold text-slate-950 hover:bg-teal-400 sm:w-auto sm:py-2.5">
+                Kirim &amp; Terbitkan Antrean
+              </button>
+            </div>
+          </form>
+
+          ${buildWireframeNextBar(7, 'Ke Hal. 7 (Antrean & Notif)', 'Pantau tiket nomor antrean aktif dan status layanan')}
+        </div>
+      `;
+    }
+
+    function bindPage6Events() {
+      document.getElementById('formRegistration')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const docId = document.getElementById('selectDoctorBooking').value;
+        const visitDate = document.getElementById('inputVisitDate').value.trim();
+        const penjamin = document.getElementById('selectPenjaminBooking').value;
+        const complaint = document.getElementById('inputComplaint').value.trim();
+        const alertBox = document.getElementById('regFormAlert');
+
+        if (!visitDate || !complaint) {
+          alertBox.textContent = 'Tanggal kunjungan dan keluhan wajib diisi.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+        alertBox.classList.add('hidden');
+
+        const selectedDoc = DOCTORS_DATA.find((d) => d.id === docId) || DOCTORS_DATA[0];
+        const ticketNumber = `RJ-${String(Math.floor(15 + Math.random() * 80)).padStart(3, '0')}`;
+
+        appState.queues.unshift({
+          ticket: ticketNumber,
+          doctor: selectedDoc.name,
+          poli: selectedDoc.poli,
+          date: visitDate,
+          penjamin,
+          complaint,
+          status: 'Terdaftar • Menunggu Jadwal',
+        });
+
+        appState.notifications.unshift({
+          id: `notif-${Date.now()}`,
+          title: `Nomor Antrean ${ticketNumber} Terbit`,
+          desc: `Poli ${selectedDoc.poli} • ${selectedDoc.name} (${visitDate}).`,
+          time: 'Baru saja',
+        });
+
+        showMessage(`Pendaftaran berhasil! Nomor antrean: ${ticketNumber}`);
+        navigatePage(7);
+      });
+    }
+
+    // HALAMAN 7: ANTREAN & NOTIFIKASI -> NEXT KE HALAMAN 8 (PROFIL)
+    function buildPage7QueueNotifications() {
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+            <h3 class="text-base font-bold text-white">Daftar Nomor Antrean Pasien</h3>
+            <button type="button" onclick="navigatePage(6)" class="rounded-xl bg-teal-500 px-3 py-1.5 text-xs font-extrabold text-slate-950">
+              + Daftar Baru
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${appState.queues
+              .map(
+                (q) => `
+              <div class="rounded-2xl border border-slate-800 bg-clinical-900/90 p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xl font-extrabold text-teal-300">${q.ticket}</span>
+                  <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">${q.status}</span>
+                </div>
+                <p class="mt-1.5 text-sm font-bold text-white">${q.doctor} • Poli ${q.poli}</p>
+                <p class="text-xs text-slate-300">Jadwal: ${q.date} • Penjamin: ${q.penjamin}</p>
+                <p class="mt-1 text-xs text-slate-400">Keluhan: ${q.complaint}</p>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+
+          ${buildWireframeNextBar(8, 'Ke Hal. 8 (Profil & Pengaturan)', 'Kelola data rekam medis dan preferensi akun pasien')}
+        </div>
+      `;
+    }
+
+    // HALAMAN 8: PROFIL & PENGATURAN -> NEXT KEMBALI KE HALAMAN 1 (LOGIN)
+    function buildPage8Profile() {
+      return `
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-slate-800 bg-clinical-900/90 p-5">
+            <h3 class="text-base font-bold text-white">${appState.patient.name}</h3>
+            <p class="text-xs text-slate-300">No. RM: ${appState.patient.rm} • NIK: ${appState.patient.nik}</p>
+            <p class="text-xs text-teal-300">HP: ${appState.patient.phone} • Gol. Darah: ${appState.patient.blood} • Penjamin: ${appState.patient.penjamin}</p>
+          </div>
+
+          <div class="space-y-3 rounded-2xl border border-slate-800 bg-clinical-900/85 p-5">
+            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-clinical-950 p-3.5">
+              <div>
+                <p class="text-xs font-bold text-white">Pengingat Jadwal Kunjungan</p>
+                <p class="text-[11px] text-slate-400">Tampilkan notifikasi jadwal dokter &amp; antrean</p>
+              </div>
+              <input id="chkReminder" type="checkbox" ${appState.patient.reminder ? 'checked' : ''} class="h-4 w-4 accent-teal-400" />
+            </label>
+
+            <button
+              type="button"
+              onclick="navigatePage(1); showMessage('Anda telah keluar dari sesi pasien.');"
+              class="w-full rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/20"
+            >
+              Keluar ke Halaman Login
+            </button>
+          </div>
+
+          ${buildWireframeNextBar(1, 'Kembali ke Hal. 1 (Login)', 'Selesai meninjau 8 halaman • Ulangi alur dari awal')}
+        </div>
+      `;
+    }
+
+    function bindPage8Events() {
+      document.getElementById('chkReminder')?.addEventListener('change', (e) => {
+        appState.patient.reminder = e.target.checked;
+        showMessage(appState.patient.reminder ? 'Pengingat jadwal aktif.' : 'Pengingat jadwal nonaktif.');
+      });
+    }
+
+    // =======================================================================
+    // PANDUAN ALUR UJI & EKSPOR HTML
+    // =======================================================================
+    function syncGuidedStep() {
+      const step = GUIDED_STEPS[appState.guidedIndex];
+      if (!step) return;
+      document.getElementById('guidedStepBadge').textContent = String(step.step);
+      document.getElementById('guidedStepTitle').textContent = step.title;
+      document.getElementById('guidedStepText').textContent = step.text;
+      navigatePage(step.page);
+    }
+
+    document.getElementById('btnStartGuidedFlow')?.addEventListener('click', () => {
+      appState.guidedActive = true;
+      appState.guidedIndex = 0;
+      document.getElementById('guidedFlowBanner').classList.remove('hidden');
+      syncGuidedStep();
+    });
+
+    document.getElementById('btnGuidedPrev')?.addEventListener('click', () => {
+      if (appState.guidedIndex > 0) {
+        appState.guidedIndex -= 1;
+        syncGuidedStep();
+      }
+    });
+
+    document.getElementById('btnGuidedNext')?.addEventListener('click', () => {
+      if (appState.guidedIndex < GUIDED_STEPS.length - 1) {
+        appState.guidedIndex += 1;
+        syncGuidedStep();
+      } else {
+        showMessage('Seluruh langkah uji selesai dijalankan.');
+      }
+    });
+
+    document.getElementById('btnGuidedClose')?.addEventListener('click', () => {
+      appState.guidedActive = false;
+      document.getElementById('guidedFlowBanner').classList.add('hidden');
+    });
+
+    document.querySelectorAll('.bottom-tab').forEach((btn) => {
+      btn.addEventListener('click', () => navigatePage(Number(btn.getAttribute('data-page'))));
+    });
+
+
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTopTabs();
+      renderPageMeta();
+      renderActiveView();
+      syncBottomNav();
+    });
+  </script>
+
+</body></html>
